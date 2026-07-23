@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="マレーシア旅行を3人で安心して楽しむための、オフライン対応しおりアプリ">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>マレーシア旅あんしんノート</title>
+  <style>
+    :root{
+      --bg:#f7f4ec;--surface:#fff;--ink:#18312f;--muted:#5b6d69;
+      --primary:#0f766e;--primary-dark:#0b5e58;--accent:#f59e62;
+      --danger:#b42318;--danger-bg:#fff0ee;--ok:#18794e;--line:#d8e1de;
+      --shadow:0 8px 26px rgba(24,49,47,.10);--radius:20px;
+      font-size:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{margin:0;background:linear-gradient(180deg,#e7f5f2 0,#f7f4ec 240px);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.6;padding-bottom:92px}
+    button,input,textarea,select{font:inherit;color:inherit}
+    button,a{touch-action:manipulation}
+    button{cursor:pointer}
+    .app{max-width:760px;margin:0 auto;min-height:100vh}
+    .topbar{position:sticky;top:0;z-index:20;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:rgba(247,244,236,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(216,225,222,.85)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-icon{width:48px;height:48px;border-radius:15px;background:var(--primary);display:grid;place-items:center;font-size:26px;box-shadow:var(--shadow)}
+    h1{font-size:1.18rem;margin:0;line-height:1.25}
+    .sub{font-size:.82rem;color:var(--muted);margin-top:2px}
+    .statusrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:.78rem;color:var(--muted)}
+    .pill.ok{color:var(--ok);border-color:#b9ddca;background:#effaf4}
+    .pill.offline{color:#8a4b08;border-color:#f0c58d;background:#fff8e9}
+    main{padding:18px 14px 28px}
+    .hero{padding:22px;background:linear-gradient(135deg,#0f766e,#155e75);color:#fff;border-radius:26px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08);right:-70px;top:-70px}
+    .hero h2{font-size:1.55rem;line-height:1.35;margin:0 0 8px;position:relative;z-index:1}
+    .hero p{margin:0;opacity:.94;position:relative;z-index:1}
+    .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;position:relative;z-index:1}
+    .btn{min-height:50px;border:0;border-radius:15px;padding:11px 15px;font-weight:800;background:#fff;color:var(--primary-dark);box-shadow:0 4px 12px rgba(0,0,0,.10);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+    .btn.primary{background:var(--primary);color:#fff}
+    .btn.secondary{background:#edf8f6;color:var(--primary-dark);border:1px solid #b7dcd6;box-shadow:none}
+    .btn.danger{background:var(--danger);color:#fff}
+    .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+    .btn.small{min-height:44px;padding:8px 12px;font-size:.88rem}
+    .btn:focus-visible,.navbtn:focus-visible,input:focus,textarea:focus,select:focus{outline:4px solid rgba(245,158,98,.38);outline-offset:2px}
+    .section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 2px 10px}
+    .section-title h2{font-size:1.22rem;margin:0}
+    .section-title p{font-size:.8rem;color:var(--muted);margin:0}
+    .grid{display:grid;gap:12px}
+    .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:0 4px 16px rgba(24,49,47,.055)}
+    .card h3{font-size:1.02rem;margin:0 0 10px}
+    .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .quick button{min-height:92px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px;text-align:left;box-shadow:0 3px 12px rgba(24,49,47,.05)}
+    .quick b{display:block;font-size:1rem;margin-top:4px}.quick span{font-size:.78rem;color:var(--muted)}
+    .icon{font-size:1.45rem}
+    label{display:block;font-weight:800;font-size:.88rem;margin:12px 0 5px}
+    input,textarea,select{width:100%;min-height:50px;border:1.5px solid #b8c9c5;border-radius:13px;background:#fff;padding:11px 12px}
+    textarea{min-height:110px;resize:vertical}
+    .help{font-size:.76rem;color:var(--muted);margin-top:5px}
+    .row{display:flex;align-items:center;gap:10px}.row>*{min-width:0}.grow{flex:1}
+    .item{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fcfdfc;margin-top:10px}
+    .item-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+    .item-head b{font-size:.95rem}
+    .delete{width:44px;height:44px;border-radius:50%;border:0;background:#fff0ee;color:var(--danger);font-weight:900}
+    .badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.72rem;font-weight:800;background:#e8f5f2;color:var(--primary-dark)}
+    .phrase{border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:10px;background:#fff}
+    .phrase-ja{font-weight:900;font-size:1.02rem}.phrase-en{font-size:1.04rem;color:#153e75;margin-top:7px;font-weight:700}.phrase-ms{font-size:.93rem;color:#7a4b12;margin-top:4px}.phrase-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+    .filterbar{display:flex;gap:8px;overflow:auto;padding-bottom:4px;scrollbar-width:none}.filterbar::-webkit-scrollbar{display:none}
+    .chip{white-space:nowrap;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
+    .chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .emergency-banner{background:var(--danger-bg);border:2px solid #f0b4ad;border-radius:22px;padding:18px}
+    .emergency-number{font-size:2rem;font-weight:950;letter-spacing:.03em;color:var(--danger)}
+    .call-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .notice{border-left:5px solid var(--accent);background:#fff9ef;border-radius:13px;padding:12px 14px;font-size:.88rem}
+    .safe{border-left-color:var(--primary);background:#eefaf7}
+    .check{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px dashed var(--line)}
+    .check:last-child{border-bottom:0}.check input{width:26px;height:26px;min-height:auto;flex:0 0 auto;margin-top:2px}.check label{margin:0;font-weight:700;line-height:1.45}
+    .progress{height:14px;background:#e7eeec;border-radius:99px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--primary);width:0;transition:.25s}
+    .tabscreen{display:none}.tabscreen.active{display:block;animation:fade .18s ease}@keyframes fade{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .bottomnav{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:0;width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 6px max(7px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -8px 26px rgba(24,49,47,.09)}
+    .navbtn{min-height:62px;border:0;background:transparent;border-radius:14px;color:#63736f;font-size:.68rem;font-weight:800;padding:5px 2px}
+    .navbtn span{display:block;font-size:1.32rem;line-height:1.25}.navbtn.active{background:#e9f7f4;color:var(--primary-dark)}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .source-list a{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:#075985;font-weight:750;word-break:break-word}
+    .source-list a:last-child{border-bottom:0}
+    .hidden{display:none!important}
+    dialog{width:min(680px,calc(100% - 24px));max-height:88vh;border:0;border-radius:24px;padding:0;box-shadow:0 24px 80px rgba(0,0,0,.28)}dialog::backdrop{background:rgba(6,28,27,.58)}
+    .dialog-body{padding:20px}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.dialog-head h2{margin:0}.close{width:48px;height:48px;border:0;border-radius:50%;font-size:1.4rem;background:#eef4f2}
+    .install-tip{font-size:.84rem;color:var(--muted);margin-top:8px}
+    .date-card{background:linear-gradient(135deg,#fff,#f1faf8)}
+    .today-tag{color:#fff;background:var(--primary);padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:900}
+    .empty{text-align:center;color:var(--muted);padding:22px 8px}
+    @media(max-width:560px){:root{font-size:17px}.grid.two,.hero-actions,.call-grid{grid-template-columns:1fr}.quick{grid-template-columns:1fr 1fr}.hero h2{font-size:1.35rem}.card{padding:15px}}
+    @media print{.topbar,.bottomnav,.toolbar,.delete,.btn,.filterbar{display:none!important}body{background:#fff;padding:0}.app{max-width:none}main{padding:0}.tabscreen{display:block!important;break-before:page}.tabscreen:first-child{break-before:auto}.card,.hero{box-shadow:none;break-inside:avoid}.hero{color:#000;background:#fff;border:2px solid #000}input,textarea{border:0;padding:2px;background:transparent}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🌺</div>
+      <div><h1>マレーシア旅あんしんノート</h1><div class="sub">3人のしおり・会話・緊急情報をひとつに</div></div>
+    </div>
+    <div class="statusrow">
+      <span id="netStatus" class="pill">● 接続確認中</span>
+      <span id="saveStatus" class="pill ok">✓ 自動保存</span>
+      <button id="installTop" class="pill hidden" type="button">＋ ホーム画面に追加</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="screen-home" class="tabscreen active" data-screen="home"></section>
+    <section id="screen-plan" class="tabscreen" data-screen="plan"></section>
+    <section id="screen-language" class="tabscreen" data-screen="language"></section>
+    <section id="screen-emergency" class="tabscreen" data-screen="emergency"></section>
+    <section id="screen-more" class="tabscreen" data-screen="more"></section>
+  </main>
+</div>
+
+<nav class="bottomnav" aria-label="メインメニュー">
+  <button class="navbtn active" data-tab="home"><span>🏠</span>ホーム</button>
+  <button class="navbtn" data-tab="plan"><span>🗓️</span>しおり</button>
+  <button class="navbtn" data-tab="language"><span>💬</span>会話</button>
+  <button class="navbtn" data-tab="emergency"><span>🆘</span>万が一</button>
+  <button class="navbtn" data-tab="more"><span>🧳</span>準備</button>
+</nav>
+
+<dialog id="installDialog">
+  <div class="dialog-body">
+    <div class="dialog-head"><h2>Pixelのホーム画面に追加</h2><button class="close" data-close-dialog aria-label="閉じる">×</button></div>
+    <ol>
+      <li>Google Pixelで、このページを<strong>Chrome</strong>で開きます。</li>
+      <li>右上の「︙」を押します。</li>
+      <li>「<strong>アプリをインストール</strong>」または「<strong>ホーム画面に追加</strong>」を押します。</li>
+      <li>ホーム画面の「旅あんしん」を押すと、アプリのように開きます。</li>
+    </ol>
+    <button id="installNative" class="btn primary" type="button">この端末にインストール</button>
+    <p class="install-tip">インストールボタンが表示されない場合は、Chromeの「︙」メニューから追加してください。初回だけオンラインで開くと、以後は主要画面をオフラインでも利用できます。</p>
+  </div>
+</dialog>
+
+<input id="importFile" class="hidden" type="file" accept="application/json">
+<script>
+'use strict';
+const APP_KEY='malaysiaTripNotebook.v1';
+const VERSION='1.0.0';
+const official={
+  mdac:'https://imigresen-online.imi.gov.my/mdac/main',
+  embassy:'https://www.my.emb-japan.go.jp/itpr_ja/annai.html',
+  emergency:'https://www.my.emb-japan.go.jp/itpr_ja/anzen_info.html',
+  safety:'https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_017.html',
+  tabireg:'https://www.ezairyu.mofa.go.jp/tabireg/index.html'
+};
+const basePhrases=[
+ {cat:'基本',ja:'こんにちは',en:'Hello.',ms:'Selamat sejahtera.'},
+ {cat:'基本',ja:'ありがとうございます',en:'Thank you.',ms:'Terima kasih.'},
+ {cat:'基本',ja:'すみません、手伝ってください',en:'Excuse me, please help us.',ms:'Maaf, tolong bantu kami.'},
+ {cat:'移動',ja:'この住所までお願いします',en:'Please take us to this address.',ms:'Tolong bawa kami ke alamat ini.'},
+ {cat:'移動',ja:'ここで降ります',en:'We will get off here.',ms:'Kami turun di sini.'},
+ {cat:'移動',ja:'空港へ行きたいです',en:'We would like to go to the airport.',ms:'Kami mahu pergi ke lapangan terbang.'},
+ {cat:'食事',ja:'辛くしないでください',en:'Please make it not spicy.',ms:'Tolong jangan pedas.'},
+ {cat:'食事',ja:'おすすめは何ですか？',en:'What do you recommend?',ms:'Apa yang anda cadangkan?'},
+ {cat:'食事',ja:'お水をください',en:'Water, please.',ms:'Tolong beri air.'},
+ {cat:'食事',ja:'お会計をお願いします',en:'The bill, please.',ms:'Boleh minta bil?'},
+ {cat:'ホテル',ja:'予約しています',en:'We have a reservation.',ms:'Kami ada tempahan.'},
+ {cat:'ホテル',ja:'部屋の鍵が開きません',en:'We cannot open our room door.',ms:'Kami tidak dapat membuka pintu bilik.'},
+ {cat:'ホテル',ja:'荷物を預かってください',en:'Could you keep our luggage?',ms:'Boleh simpan bagasi kami?'},
+ {cat:'緊急',ja:'警察を呼んでください',en:'Please call the police.',ms:'Tolong panggil polis.'},
+ {cat:'緊急',ja:'救急車を呼んでください',en:'Please call an ambulance.',ms:'Tolong panggil ambulans.'},
+ {cat:'緊急',ja:'日本語を話せる人はいますか？',en:'Is there anyone who speaks Japanese?',ms:'Ada sesiapa yang boleh bercakap bahasa Jepun?'},
+ {cat:'緊急',ja:'パスポートをなくしました',en:'I lost my passport.',ms:'Saya kehilangan pasport.'},
+ {cat:'緊急',ja:'具合が悪いです',en:'I feel unwell.',ms:'Saya tidak sihat.'},
+ {cat:'買物',ja:'これはいくらですか？',en:'How much is this?',ms:'Berapa harga ini?'},
+ {cat:'買物',ja:'カードは使えますか？',en:'Can I pay by card?',ms:'Boleh bayar dengan kad?'}
+];
+const defaultChecklist=[
+ {group:'入国・書類',text:'パスポートの残存期間を確認（入国時6か月以上が目安）',done:false},
+ {group:'入国・書類',text:'到着前3日以内に、公式サイトからMDACを登録',done:false},
+ {group:'入国・書類',text:'航空券・ホテル・MDAC完了画面をスクリーンショット保存',done:false},
+ {group:'入国・書類',text:'海外旅行保険の連絡先と証券番号を控える',done:false},
+ {group:'入国・書類',text:'「たびレジ」に3人分の旅程を登録',done:false},
+ {group:'スマホ',text:'Google マップで滞在地域のオフライン地図を保存',done:false},
+ {group:'スマホ',text:'Google 翻訳で日本語・英語・マレー語をオフライン保存',done:false},
+ {group:'スマホ',text:'Grab、航空会社、カード会社の公式アプリを準備',done:false},
+ {group:'スマホ',text:'モバイルバッテリー・充電器・Type G変換プラグを用意',done:false},
+ {group:'お金',text:'少額のリンギット現金と、別々の場所にカードを分散',done:false},
+ {group:'健康',text:'常用薬を日数分＋予備で用意し、薬の名前を控える',done:false},
+ {group:'健康',text:'日焼け止め・虫よけ・帽子・折りたたみ傘を用意',done:false},
+ {group:'3人の約束',text:'はぐれた場合の集合場所と連絡方法を決める',done:false},
+ {group:'3人の約束',text:'毎朝「ホテル名・帰宅時間・その日の服装」を確認',done:false}
+];
+function initialData(){return {
+ version:VERSION,
+ trip:{title:'3人で行くマレーシア旅行',start:'',end:'',area:'',hotel:'',hotelAddress:'',hotelPhone:'',outbound:'',returnFlight:'',meeting:'ホテルのフロント',exchangeRate:'',familyName:'',familyPhone:'',insuranceCompany:'',insurancePhone:'',policyNo:''},
+ travelers:[
+  {name:'お母さま',medication:'',allergy:'',note:''},
+  {name:'妹さま 1',medication:'',allergy:'',note:''},
+  {name:'妹さま 2',medication:'',allergy:'',note:''}
+ ],
+ itinerary:[{date:'',time:'',title:'到着・ホテルへ移動',location:'',note:''}],
+ guide:[
+  {title:'宗教施設',text:'露出を控え、現地の案内に従います。モスク等では靴を脱ぐ場合があります。'},
+  {title:'移動',text:'流しの車より、予約内容が記録に残る公式配車・正規タクシーを優先します。'},
+  {title:'防犯',text:'人混みではバッグを体の前に。スマホを道路側に出したまま歩かないようにします。'},
+  {title:'3人のルール',text:'1人で離れる時は必ず声をかけ、毎回同じ集合場所を決めます。'}
+ ],
+ customPhrases:[],
+ checklist:defaultChecklist,
+ notes:'',
+ expenses:[],
+ updatedAt:new Date().toISOString()
+};}
+function loadData(){try{const raw=localStorage.getItem(APP_KEY);if(!raw)return initialData();const parsed=JSON.parse(raw);return Object.assign(initialData(),parsed);}catch(e){console.warn(e);return initialData();}}
+let data=loadData();
+let activeTab='home';
+let phraseCat='すべて';
+let saveTimer=null;
+let deferredPrompt=null;
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+function esc(v=''){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function attr(v=''){return esc(v).replace(/\n/g,'&#10;');}
+function setPath(obj,path,value){const parts=path.split('.');let cur=obj;for(let i=0;i<parts.length-1;i++)cur=cur[parts[i]];cur[parts.at(-1)]=value;}
+function scheduleSave(){
+ $('#saveStatus').textContent='… 保存中';
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>{
+  try{data.updatedAt=new Date().toISOString();localStorage.setItem(APP_KEY,JSON.stringify(data));$('#saveStatus').textContent='✓ 保存済み';$('#saveStatus').className='pill ok';}
+  catch(e){$('#saveStatus').textContent='保存できません';$('#saveStatus').className='pill offline';}
+ },280);
+}
+function formatDate(s){if(!s)return '日付未入力';const d=new Date(s+'T00:00:00');return new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(d);}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function telLink(num){return 'tel:'+String(num||'').replace(/[^+\d]/g,'');}
+function mapLink(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q||'Malaysia');}
+function renderHome(){
+ const todays=data.itinerary.filter(x=>x.date===todayISO());
+ const next=data.itinerary.filter(x=>x.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+ $('#screen-home').innerHTML=`
+  <div class="hero">
+   <h2>${esc(data.trip.title||'マレーシア旅行')}</h2>
+   <p>${data.trip.start?formatDate(data.trip.start):'日程を入力してください'}${data.trip.end?' 〜 '+formatDate(data.trip.end):''}<br>${esc(data.trip.area||'行き先を入力すると、3人の旅の中心画面になります')}</p>
+   <div class="hero-actions"><button class="btn" data-go="plan">🗓️ しおりを開く</button><button class="btn" data-go="emergency">🆘 緊急画面</button></div>
+  </div>
+  <div class="quick">
+   <button data-go="language"><span class="icon">💬</span><b>見せる会話</b><span>英語・マレー語を大きく表示</span></button>
+   <button data-action="map-hotel"><span class="icon">🏨</span><b>ホテルへ戻る</b><span>Google マップで開く</span></button>
+   <button data-action="call-family"><span class="icon">📞</span><b>日本の家族</b><span>${esc(data.trip.familyName||'連絡先を設定')}</span></button>
+   <button data-go="more"><span class="icon">✅</span><b>出発準備</b><span>持ち物と手続き</span></button>
+  </div>
+  <div class="section-title"><h2>${todays.length?'今日の予定':'次の予定'}</h2><p>${todays.length?formatDate(todayISO()):''}</p></div>
+  <div class="card date-card">
+   ${(todays.length?todays:(next?[next]:[])).map(x=>`<div class="item"><div class="item-head"><b>${esc(x.time||'時刻未定')}　${esc(x.title||'予定')}</b>${x.date===todayISO()?'<span class="today-tag">今日</span>':''}</div><div>${esc(x.location||'場所未入力')}</div>${x.note?`<div class="help">${esc(x.note)}</div>`:''}</div>`).join('')||'<div class="empty">しおりに予定を追加すると、ここに表示されます。</div>'}
+  </div>
+  <div class="section-title"><h2>大切な基本情報</h2></div>
+  <div class="grid two">
+   <div class="card"><h3>🏨 ホテル</h3><div>${esc(data.trip.hotel||'未入力')}</div><div class="help">${esc(data.trip.hotelAddress||'住所未入力')}</div></div>
+   <div class="card"><h3>👭 集合場所</h3><div>${esc(data.trip.meeting||'未入力')}</div><div class="help">はぐれた時はここへ</div></div>
+  </div>
+  <div class="section-title"><h2>ホーム画面に追加</h2></div>
+  <div class="card"><p>Pixelでは、Chromeからこの旅ノートをアプリのように登録できます。</p><button class="btn primary" data-open-install>📲 追加方法を見る</button></div>`;
+}
+function renderPlan(){
+ $('#screen-plan').innerHTML=`
+  <div class="section-title"><h2>🗓️ しおり・ガイドブック</h2><p>入力すると自動保存</p></div>
+  <div class="card">
+   <h3>旅行の基本</h3>
+   <label>旅行タイトル</label><input data-bind="trip.title" value="${attr(data.trip.title)}" placeholder="例：3人で行くクアラルンプール">
+   <div class="grid two"><div><label>出発日</label><input type="date" data-bind="trip.start" value="${attr(data.trip.start)}"></div><div><label>帰国日</label><input type="date" data-bind="trip.end" value="${attr(data.trip.end)}"></div></div>
+   <label>都市・地域</label><input data-bind="trip.area" value="${attr(data.trip.area)}" placeholder="例：クアラルンプール、マラッカ">
+   <label>ホテル名</label><input data-bind="trip.hotel" value="${attr(data.trip.hotel)}" placeholder="ホテル名">
+   <label>ホテル住所</label><textarea data-bind="trip.hotelAddress" placeholder="英語の住所を貼り付け">${esc(data.trip.hotelAddress)}</textarea>
+   <label>ホテル電話</label><input inputmode="tel" data-bind="trip.hotelPhone" value="${attr(data.trip.hotelPhone)}" placeholder="+60 ...">
+   <div class="toolbar"><button class="btn secondary small" data-action="map-hotel">地図でホテルを開く</button><button class="btn secondary small" data-action="call-hotel">ホテルに電話</button></div>
+   <label>往路便・時刻</label><textarea data-bind="trip.outbound" placeholder="便名、空港、出発・到着時刻">${esc(data.trip.outbound)}</textarea>
+   <label>復路便・時刻</label><textarea data-bind="trip.returnFlight" placeholder="便名、空港、出発・到着時刻">${esc(data.trip.returnFlight)}</textarea>
+   <label>はぐれた時の集合場所</label><input data-bind="trip.meeting" value="${attr(data.trip.meeting)}">
+  </div>
+  <div class="section-title"><h2>日ごとの予定</h2><button class="btn secondary small" data-action="add-itinerary">＋ 予定追加</button></div>
+  <div id="itineraryList">${data.itinerary.map((x,i)=>`
+   <div class="card item">
+    <div class="item-head"><b>${x.date?formatDate(x.date):'新しい予定'}</b><button class="delete" data-action="delete-itinerary" data-index="${i}" aria-label="削除">×</button></div>
+    <div class="grid two"><div><label>日付</label><input type="date" data-array="itinerary" data-index="${i}" data-field="date" value="${attr(x.date)}"></div><div><label>時刻</label><input type="time" data-array="itinerary" data-index="${i}" data-field="time" value="${attr(x.time)}"></div></div>
+    <label>予定</label><input data-array="itinerary" data-index="${i}" data-field="title" value="${attr(x.title)}" placeholder="観光、食事、移動など">
+    <label>場所</label><input data-array="itinerary" data-index="${i}" data-field="location" value="${attr(x.location)}" placeholder="施設名・住所">
+    <label>メモ</label><textarea data-array="itinerary" data-index="${i}" data-field="note">${esc(x.note)}</textarea>
+    <button class="btn secondary small" data-action="map-item" data-index="${i}">📍 この場所を地図で開く</button>
+   </div>`).join('')}</div>
+  <div class="section-title"><h2>わたしたちのガイド</h2><button class="btn secondary small" data-action="add-guide">＋ 追加</button></div>
+  ${data.guide.map((x,i)=>`<div class="card item"><div class="item-head"><b>ガイド ${i+1}</b><button class="delete" data-action="delete-guide" data-index="${i}">×</button></div><label>見出し</label><input data-array="guide" data-index="${i}" data-field="title" value="${attr(x.title)}"><label>内容</label><textarea data-array="guide" data-index="${i}" data-field="text">${esc(x.text)}</textarea></div>`).join('')}`;
+}
+function allPhrases(){return [...basePhrases,...data.customPhrases];}
+function renderLanguage(){
+ const cats=['すべて',...new Set(allPhrases().map(x=>x.cat))];
+ const visible=phraseCat==='すべて'?allPhrases():allPhrases().filter(x=>x.cat===phraseCat);
+ $('#screen-language').innerHTML=`
+  <div class="section-title"><h2>💬 かんたん会話</h2><p>画面を相手に見せられます</p></div>
+  <div class="notice safe">まず英語を見せ、伝わりにくい時にマレー語を見せます。音声ボタンは端末の読み上げ機能を使います。</div>
+  <div class="filterbar" style="margin-top:13px">${cats.map(c=>`<button class="chip ${c===phraseCat?'active':''}" data-action="phrase-cat" data-cat="${attr(c)}">${esc(c)}</button>`).join('')}</div>
+  <div>${visible.map((p,i)=>`<article class="phrase"><span class="badge">${esc(p.cat)}</span><div class="phrase-ja">${esc(p.ja)}</div><div class="phrase-en">${esc(p.en)}</div><div class="phrase-ms">${esc(p.ms)}</div><div class="phrase-actions"><button class="btn secondary small" data-speak="${attr(p.en)}" data-lang="en-US">🔊 英語</button><button class="btn secondary small" data-speak="${attr(p.ms)}" data-lang="ms-MY">🔊 マレー語</button><button class="btn ghost small" data-copy="${attr(p.en+' / '+p.ms)}">コピー</button>${i>=basePhrases.filter(x=>phraseCat==='すべて'||x.cat===phraseCat).length?`<button class="delete" data-action="delete-phrase-visible" data-phrase='${attr(JSON.stringify(p))}'>×</button>`:''}</div></article>`).join('')}</div>
+  <div class="section-title"><h2>自分のセリフを追加</h2></div>
+  <div class="card">
+   <label>分類</label><input id="newPhraseCat" value="その他" placeholder="例：病院">
+   <label>日本語</label><input id="newPhraseJa" placeholder="例：この薬を飲んでいます">
+   <label>英語</label><input id="newPhraseEn" placeholder="例：I take this medicine.">
+   <label>マレー語（分かる場合だけ）</label><input id="newPhraseMs" placeholder="空欄でも保存できます">
+   <button class="btn primary" data-action="add-phrase" style="margin-top:12px">＋ セリフを保存</button>
+  </div>
+  <div class="section-title"><h2>マナーの基本</h2></div>
+  <div class="card"><div class="check"><span>👕</span><div><b>宗教施設では露出を控える</b><div class="help">現地の服装・撮影ルールを確認します。</div></div></div><div class="check"><span>👟</span><div><b>靴を脱ぐ場所がある</b><div class="help">モスクや民家などでは周囲の案内に合わせます。</div></div></div><div class="check"><span>🤝</span><div><b>相手の文化と宗教を尊重する</b><div class="help">人や礼拝を無断で撮影せず、分からない時は先に尋ねます。</div></div></div></div>`;
+}
+function renderEmergency(){
+ $('#screen-emergency').innerHTML=`
+  <div class="section-title"><h2>🆘 旅行中の万が一</h2><p>赤いボタンを押すだけ</p></div>
+  <div class="emergency-banner">
+   <div><b>警察・救急車・消防</b></div><div class="emergency-number">999</div><div>携帯電話からは <strong>112</strong> も利用</div>
+   <div class="call-grid"><a class="btn danger" href="tel:999">📞 999へ電話</a><a class="btn danger" href="tel:112">📱 112へ電話</a></div>
+  </div>
+  <div class="section-title"><h2>日本大使館</h2></div>
+  <div class="card"><h3>在マレーシア日本国大使館</h3><div class="emergency-number" style="font-size:1.35rem">+60-3-2177-2600</div><div class="toolbar"><a class="btn primary" href="tel:+60321772600">大使館に電話</a><a class="btn secondary" href="${official.embassy}" target="_blank" rel="noopener">公式案内</a></div></div>
+  <div class="section-title"><h2>相手に見せる緊急文</h2></div>
+  <div class="phrase"><div class="phrase-ja">私たちは日本人旅行者です。助けてください。</div><div class="phrase-en">We are Japanese travellers. Please help us.</div><div class="phrase-ms">Kami pelancong dari Jepun. Tolong bantu kami.</div><div class="phrase-actions"><button class="btn secondary small" data-speak="We are Japanese travellers. Please help us." data-lang="en-US">🔊 英語で話す</button></div></div>
+  <div class="section-title"><h2>家族・保険</h2></div>
+  <div class="card">
+   <label>日本の家族・緊急連絡先名</label><input data-bind="trip.familyName" value="${attr(data.trip.familyName)}">
+   <label>電話番号</label><input inputmode="tel" data-bind="trip.familyPhone" value="${attr(data.trip.familyPhone)}">
+   <button class="btn primary" data-action="call-family" style="margin-top:12px">📞 家族に電話</button>
+   <label>海外旅行保険会社</label><input data-bind="trip.insuranceCompany" value="${attr(data.trip.insuranceCompany)}">
+   <label>保険会社の電話番号</label><input inputmode="tel" data-bind="trip.insurancePhone" value="${attr(data.trip.insurancePhone)}">
+   <label>証券番号・受付番号</label><input data-bind="trip.policyNo" value="${attr(data.trip.policyNo)}">
+   <button class="btn secondary" data-action="call-insurance" style="margin-top:12px">保険会社に電話</button>
+  </div>
+  <div class="section-title"><h2>3人の健康メモ</h2><p>必要最小限だけ入力</p></div>
+  ${data.travelers.map((t,i)=>`<div class="card item"><label>名前</label><input data-array="travelers" data-index="${i}" data-field="name" value="${attr(t.name)}"><label>常用薬</label><textarea data-array="travelers" data-index="${i}" data-field="medication" placeholder="薬の名前・飲む時間">${esc(t.medication)}</textarea><label>アレルギー</label><textarea data-array="travelers" data-index="${i}" data-field="allergy">${esc(t.allergy)}</textarea><label>医療者に伝えるメモ</label><textarea data-array="travelers" data-index="${i}" data-field="note">${esc(t.note)}</textarea></div>`).join('')}
+  <div class="section-title"><h2>紛失・盗難時の順番</h2></div>
+  <div class="card"><ol><li>安全な場所へ移動し、緊急なら999または112。</li><li>最寄りの警察署でポリス・レポートを作成。</li><li>カード会社・保険会社へ連絡。</li><li>パスポート紛失は日本大使館へ連絡。</li></ol><div class="notice">パスポート番号・カード番号の全文は、このアプリに保存しないことをおすすめします。コピーは別の安全な場所へ。</div><a class="btn secondary" href="${official.emergency}" target="_blank" rel="noopener" style="margin-top:12px">大使館の「困った時」情報</a></div>`;
+}
+function renderMore(){
+ const done=data.checklist.filter(x=>x.done).length,total=data.checklist.length,pct=total?Math.round(done/total*100):0;
+ const groups=[...new Set(data.checklist.map(x=>x.group))];
+ $('#screen-more').innerHTML=`
+  <div class="section-title"><h2>🧳 出発準備・持ち物</h2><p>${done}/${total} 完了</p></div>
+  <div class="card"><div class="progress"><span style="width:${pct}%"></span></div><div class="help" style="margin-top:8px">準備率 ${pct}%</div></div>
+  ${groups.map(g=>`<div class="section-title"><h2>${esc(g)}</h2></div><div class="card">${data.checklist.map((x,i)=>x.group===g?`<div class="check"><input id="c${i}" type="checkbox" data-action="toggle-check" data-index="${i}" ${x.done?'checked':''}><label for="c${i}">${esc(x.text)}</label><button class="delete" data-action="delete-check" data-index="${i}" aria-label="削除">×</button></div>`:'').join('')}</div>`).join('')}
+  <div class="card" style="margin-top:14px"><h3>持ち物を追加</h3><label>分類</label><input id="newCheckGroup" value="持ち物"><label>内容</label><input id="newCheckText" placeholder="例：歩きやすい靴"><button class="btn primary" data-action="add-check" style="margin-top:12px">＋ 追加</button></div>
+  <div class="section-title"><h2>旅の自由メモ</h2><p>何でも保存できます</p></div>
+  <div class="card"><textarea data-bind="notes" style="min-height:240px" placeholder="お土産、行きたい店、注意事項、3人の約束など">${esc(data.notes)}</textarea></div>
+  <div class="section-title"><h2>かんたん金額換算</h2></div>
+  <div class="card"><label>1リンギット（MYR）＝何円？</label><input type="number" inputmode="decimal" data-bind="trip.exchangeRate" value="${attr(data.trip.exchangeRate)}" placeholder="旅行前に最新レートを入力"><label>リンギット金額</label><input id="myrAmount" type="number" inputmode="decimal" placeholder="例：50"><div id="yenResult" class="hero" style="margin-top:12px;padding:15px"><b>約 — 円</b></div></div>
+  <div class="section-title"><h2>保存・バックアップ</h2></div>
+  <div class="card"><p>端末の故障や機種変更に備え、入力後にバックアップファイルを保存してください。</p><div class="toolbar"><button class="btn primary" data-action="export">⬇ バックアップ</button><button class="btn secondary" data-action="import">⬆ 復元</button><button class="btn ghost" data-action="print">印刷・PDF</button><button class="btn ghost" data-action="reset">初期化</button></div><div class="help">データは、このサイトを開いた端末のブラウザ内に保存されます。サーバーへの送信機能はありません。</div></div>
+  <div class="section-title"><h2>公式情報リンク</h2></div>
+  <div class="card source-list"><a href="${official.mdac}" target="_blank" rel="noopener">マレーシア入国管理局：MDAC登録</a><a href="${official.tabireg}" target="_blank" rel="noopener">外務省：たびレジ</a><a href="${official.emergency}" target="_blank" rel="noopener">在マレーシア日本国大使館：盗難・緊急時</a><a href="${official.embassy}" target="_blank" rel="noopener">在マレーシア日本国大使館：連絡先</a></div>
+  <div class="notice" style="margin-top:14px">入国条件・連絡先は変更される場合があります。出発前に必ず公式リンクで再確認してください。情報更新日：2026年7月23日</div>`;
+}
+function renderAll(){renderHome();renderPlan();renderLanguage();renderEmergency();renderMore();showTab(activeTab,false);updateNet();}
+function showTab(tab,scroll=true){activeTab=tab;if(tab==='home')renderHome();if(tab==='plan')renderPlan();if(tab==='language')renderLanguage();if(tab==='emergency')renderEmergency();if(tab==='more')renderMore();$$('.tabscreen').forEach(x=>x.classList.toggle('active',x.dataset.screen===tab));$$('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(scroll)window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'',location.pathname+(tab==='home'?'':'?tab='+tab));}
+function updateNet(){const el=$('#netStatus');if(navigator.onLine){el.textContent='● オンライン';el.className='pill ok'}else{el.textContent='● オフライン利用中';el.className='pill offline'}}
+function speak(text,lang){if(!('speechSynthesis'in window)){alert('この端末では音声読み上げを利用できません。');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.82;speechSynthesis.speak(u);}
+function download(name,text,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
+function nativeInstall(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;$('#installTop').classList.add('hidden')});}else{$('#installDialog').showModal();}}
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.bind){setPath(data,t.dataset.bind,t.value);scheduleSave();if(t.dataset.bind==='trip.exchangeRate')calcYen();return;}
+ if(t.dataset.array){data[t.dataset.array][Number(t.dataset.index)][t.dataset.field]=t.value;scheduleSave();}
+ if(t.id==='myrAmount')calcYen();
+});
+document.addEventListener('change',e=>{
+ const t=e.target;if(t.dataset.action==='toggle-check'){data.checklist[Number(t.dataset.index)].done=t.checked;scheduleSave();renderMore();}
+});
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('button,a');if(!el)return;
+ if(el.dataset.tab){showTab(el.dataset.tab);return;}
+ if(el.dataset.go){showTab(el.dataset.go);return;}
+ if(el.dataset.openInstall!==undefined){$('#installDialog').showModal();return;}
+ if(el.dataset.closeDialog!==undefined){$('#installDialog').close();return;}
+ if(el.dataset.speak){speak(el.dataset.speak,el.dataset.lang||'en-US');return;}
+ if(el.dataset.copy){try{await navigator.clipboard.writeText(el.dataset.copy);el.textContent='コピー済み';setTimeout(()=>el.textContent='コピー',1000)}catch{alert('コピーできませんでした。長押しで選択してください。')}return;}
+ const a=el.dataset.action;
+ if(a==='map-hotel'){window.open(mapLink(data.trip.hotelAddress||data.trip.hotel),'_blank');}
+ if(a==='call-family'){if(data.trip.familyPhone)location.href=telLink(data.trip.familyPhone);else{alert('先に「万が一」画面で家族の電話番号を入力してください。');showTab('emergency');}}
+ if(a==='call-hotel'){if(data.trip.hotelPhone)location.href=telLink(data.trip.hotelPhone);else alert('ホテルの電話番号を入力してください。');}
+ if(a==='call-insurance'){if(data.trip.insurancePhone)location.href=telLink(data.trip.insurancePhone);else alert('保険会社の電話番号を入力してください。');}
+ if(a==='add-itinerary'){data.itinerary.push({date:'',time:'',title:'',location:'',note:''});scheduleSave();renderPlan();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),30);}
+ if(a==='delete-itinerary'){if(confirm('この予定を削除しますか？')){data.itinerary.splice(Number(el.dataset.index),1);scheduleSave();renderPlan();}}
+ if(a==='map-item'){const x=data.itinerary[Number(el.dataset.index)];window.open(mapLink(x.location),'_blank');}
+ if(a==='add-guide'){data.guide.push({title:'',text:''});scheduleSave();renderPlan();}
+ if(a==='delete-guide'){data.guide.splice(Number(el.dataset.index),1);scheduleSave();renderPlan();}
+ if(a==='phrase-cat'){phraseCat=el.dataset.cat;renderLanguage();}
+ if(a==='add-phrase'){
+  const ja=$('#newPhraseJa').value.trim(),en=$('#newPhraseEn').value.trim();if(!ja||!en){alert('日本語と英語を入力してください。');return;}
+  data.customPhrases.push({cat:$('#newPhraseCat').value.trim()||'その他',ja,en,ms:$('#newPhraseMs').value.trim()});scheduleSave();renderLanguage();
+ }
+ if(a==='delete-phrase-visible'){const p=JSON.parse(el.dataset.phrase);const idx=data.customPhrases.findIndex(x=>x.ja===p.ja&&x.en===p.en);if(idx>=0){data.customPhrases.splice(idx,1);scheduleSave();renderLanguage();}}
+ if(a==='add-check'){const text=$('#newCheckText').value.trim();if(!text){alert('追加する内容を入力してください。');return;}data.checklist.push({group:$('#newCheckGroup').value.trim()||'持ち物',text,done:false});scheduleSave();renderMore();}
+ if(a==='delete-check'){if(confirm('この項目を削除しますか？')){data.checklist.splice(Number(el.dataset.index),1);scheduleSave();renderMore();}}
+ if(a==='export'){download('malaysia-trip-backup-'+todayISO()+'.json',JSON.stringify(data,null,2));}
+ if(a==='import'){$('#importFile').click();}
+ if(a==='print'){window.print();}
+ if(a==='reset'){if(confirm('入力した内容をすべて初期化しますか？この操作は元に戻せません。')){data=initialData();localStorage.setItem(APP_KEY,JSON.stringify(data));renderAll();}}
+});
+$('#importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const next=JSON.parse(await f.text());if(!next.trip||!Array.isArray(next.checklist))throw new Error();data=Object.assign(initialData(),next);localStorage.setItem(APP_KEY,JSON.stringify(data));renderAll();alert('バックアップを復元しました。');}catch{alert('このバックアップファイルは読み込めません。');}e.target.value='';});
+function calcYen(){const box=$('#yenResult');if(!box)return;const r=Number(data.trip.exchangeRate),m=Number($('#myrAmount')?.value);box.innerHTML=`<b>約 ${r&&Number.isFinite(m)?Math.round(r*m).toLocaleString('ja-JP'):'—'} 円</b>`;}
+window.addEventListener('online',updateNet);window.addEventListener('offline',updateNet);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installTop').classList.remove('hidden');});
+$('#installTop').addEventListener('click',nativeInstall);$('#installNative').addEventListener('click',nativeInstall);
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));}
+const requested=new URLSearchParams(location.search).get('tab');if(['home','plan','language','emergency','more'].includes(requested))activeTab=requested;
+renderAll();
+</script>
+</body>
+</html>

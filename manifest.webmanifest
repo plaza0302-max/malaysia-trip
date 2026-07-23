@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "マレーシア旅あんしんノート",
+  "short_name": "旅あんしん",
+  "description": "3人のマレーシア旅行用しおり・会話・緊急情報・準備ノート",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f4ec",
+  "theme_color": "#0f766e",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ],
+  "shortcuts": [
+    {"name":"緊急画面","short_name":"緊急","url":"./index.html?tab=emergency","icons":[{"src":"./icon-192.png","sizes":"192x192"}]},
+    {"name":"かんたん会話","short_name":"会話","url":"./index.html?tab=language","icons":[{"src":"./icon-192.png","sizes":"192x192"}]}
+  ]
+}
